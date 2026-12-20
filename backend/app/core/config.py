@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     otp_resend_cooldown_seconds: int = 30
     otp_max_per_hour: int = 5
 
-    # --- Email (OTP delivery): console | smtp | resend ---
+    # --- Email (OTP delivery): console | smtp | resend | brevo ---
     email_provider: str = "console"
     email_from: str = "Secret Santa 2026 <no-reply@example.com>"
     smtp_host: str = ""
@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     smtp_starttls: bool = True
     smtp_ssl: bool = False  # implicit TLS (port 465)
     resend_api_key: str = ""
+    brevo_api_key: str = ""
 
     # --- Cloudinary (profile images) ---
     cloudinary_cloud_name: str = ""
@@ -92,10 +93,12 @@ class Settings(BaseSettings):
         problems: list[str] = []
         if self.jwt_secret == DEV_SECRET or len(self.jwt_secret) < 32:
             problems.append("JWT_SECRET must be a random string of at least 32 characters")
-        if self.email_provider not in ("smtp", "resend"):
-            problems.append("EMAIL_PROVIDER must be 'smtp' or 'resend' in production")
+        if self.email_provider not in ("smtp", "resend", "brevo"):
+            problems.append("EMAIL_PROVIDER must be 'smtp', 'resend' or 'brevo' in production")
         if self.email_provider == "smtp" and not (self.smtp_host and self.email_from):
             problems.append("SMTP_HOST and EMAIL_FROM are required")
+        if self.email_provider == "brevo" and not (self.brevo_api_key and self.email_from):
+            problems.append("BREVO_API_KEY and EMAIL_FROM are required")
         if self.email_provider == "resend" and not (self.resend_api_key and self.email_from):
             problems.append("RESEND_API_KEY and EMAIL_FROM are required")
         if not self.cookie_secure:

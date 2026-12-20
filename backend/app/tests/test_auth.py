@@ -235,3 +235,27 @@ def test_rate_limit_returns_429(client, db):
     finally:
         settings.rate_limit_enabled = False
     assert 429 in codes
+
+
+def test_brevo_provider_posts_to_https_api(monkeypatch):
+    from app.core.config import settings
+    from app.services import mailer
+
+    sent = {}
+
+    class R:
+        status_code = 201
+        text = ""
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        sent.update(url=url, headers=headers, json=json)
+        return R()
+
+    monkeypatch.setattr(mailer.httpx, "post", fake_post)
+    monkeypatch.setattr(settings, "brevo_api_key", "k-123")
+    monkeypatch.setattr(settings, "email_from", "Secret Santa 2026 <me@example.com>")
+    mailer.BrevoProvider().send("to@example.com", "subj", "text", "<b>html</b>")
+    assert sent["url"] == "https://api.brevo.com/v3/smtp/email"
+    assert sent["headers"]["api-key"] == "k-123"
+    assert sent["json"]["sender"] == {"email": "me@example.com", "name": "Secret Santa 2026"}
+    assert sent["json"]["to"] == [{"email": "to@example.com"}]

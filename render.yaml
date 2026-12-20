@@ -18,7 +18,8 @@ services:
       - { key: COOKIE_SECURE, value: "true" }
       - { key: COOKIE_SAMESITE, value: lax }
       - { key: CORS_ORIGINS, sync: false }          # e.g. https://secret-santa-2026.vercel.app
-      - { key: EMAIL_PROVIDER, value: smtp }          # or resend
+      - { key: EMAIL_PROVIDER, value: brevo }         # Render free blocks SMTP ports: use brevo or resend (HTTPS)
+      - { key: BREVO_API_KEY, sync: false }
       - { key: EMAIL_FROM, sync: false }              # e.g. Secret Santa <no-reply@yourdomain.org>
       - { key: SMTP_HOST, sync: false }
       - { key: SMTP_PORT, value: "587" }

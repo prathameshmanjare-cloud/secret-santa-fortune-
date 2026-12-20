@@ -1,7 +1,8 @@
-"""Email delivery for OTPs, selected by EMAIL_PROVIDER: console | smtp | resend."""
+"""Email delivery for OTPs, selected by EMAIL_PROVIDER: console | smtp | resend | brevo."""
 import logging
 import smtplib
 from email.message import EmailMessage
+from email.utils import parseaddr
 from html import escape
 from typing import Protocol
 
@@ -62,12 +63,32 @@ class ResendProvider:
             raise AppError(502, *FAIL)
 
 
+class BrevoProvider:
+    """Brevo transactional API over HTTPS (port 443). Use this where outbound SMTP is blocked (e.g. Render free)."""
+    URL = "https://api.brevo.com/v3/smtp/email"
+
+    def send(self, to: str, subject: str, text: str, html: str) -> None:
+        name, addr = parseaddr(settings.email_from)
+        sender = {"email": addr, **({"name": name} if name else {})}
+        try:
+            r = httpx.post(self.URL, headers={"api-key": settings.brevo_api_key, "accept": "application/json"}, timeout=15,
+                           json={"sender": sender, "to": [{"email": to}], "subject": subject, "textContent": text, "htmlContent": html})
+        except httpx.HTTPError as e:
+            log.error("Brevo request failed: %s", e)
+            raise AppError(502, *FAIL)
+        if r.status_code >= 400:
+            log.error("Brevo rejected the email: %s %s", r.status_code, r.text[:300])
+            raise AppError(502, *FAIL)
+
+
 def get_provider() -> MailProvider:
     name = settings.email_provider
     if name == "smtp":
         return SmtpProvider()
     if name == "resend":
         return ResendProvider()
+    if name == "brevo":
+        return BrevoProvider()
     if name == "console":
         if settings.is_production:
             raise AppError(500, "email_misconfigured", "Email provider is not configured.")
