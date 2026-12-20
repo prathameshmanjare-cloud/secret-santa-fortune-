@@ -1,13 +1,14 @@
-# Render Blueprint: backend API + managed PostgreSQL.
+# Render Blueprint: backend API + PostgreSQL, both on Render's free plans.
+# Free web service sleeps after ~15 min idle (first request is slow: ping /api/health every 5 min to keep it awake).
+# Free Postgres is deleted ~30 days after creation: fine for a one-off event, export your data afterwards.
 services:
   - type: web
     name: secret-santa-api
     runtime: python
     rootDir: backend
-    plan: starter            # a single instance: the in-memory rate limiter and WebSocket hub assume this
+    plan: free               # keep a single instance: the in-memory rate limiter and WebSocket hub assume this
     buildCommand: pip install -r requirements.txt
-    preDeployCommand: alembic upgrade head
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /api/health
     envVars:
       - { key: PYTHON_VERSION, value: 3.13.1 }
@@ -30,4 +31,4 @@ services:
       - { key: ADMIN_BOOTSTRAP_EMAIL, sync: false } # first admin's email
 databases:
   - name: secret-santa-db
-    plan: basic-256mb
+    plan: free
