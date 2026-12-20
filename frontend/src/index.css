@@ -1,0 +1,196 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/playfair-display";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Playfair Display Variable', Georgia, serif;
+  --font-display: 'Playfair Display Variable', Georgia, serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand palette */
+  --color-burgundy: #641e2b;
+  --color-burgundy-dark: #4a1520;
+  --color-burgundy-soft: #7d2a3a;
+  --color-gold: #d6b56d;
+  --color-gold-soft: #ead9ac;
+  --color-ivory: #faf6ef;
+  --color-sand: #f3ede4;
+  --color-ink: #292525;
+  --color-stone: #857c75;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-4xl: 2.5rem;
+  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 -1px 0 rgb(100 30 43 / 0.06) inset, 0 2px 3px rgb(0 0 0 / 0.16), 0 14px 26px -10px rgb(30 4 10 / 0.5);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 3px 6px rgb(0 0 0 / 0.2), 0 24px 48px -16px rgb(20 2 8 / 0.65), 0 40px 80px -40px rgb(214 181 109 / 0.25);
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: #faf6ef;
+  --foreground: #292525;
+  --card: #ffffff;
+  --card-foreground: #292525;
+  --popover: #ffffff;
+  --popover-foreground: #292525;
+  --primary: #641e2b;
+  --primary-foreground: #faf6ef;
+  --secondary: #f3ede4;
+  --secondary-foreground: #3a3030;
+  --muted: #f3ede4;
+  --muted-foreground: #857c75;
+  --accent: #ead9ac;
+  --accent-foreground: #4a1520;
+  --destructive: #b3261e;
+  --border: #e8dfd2;
+  --input: #ddd1c0;
+  --ring: #d6b56d;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.01em; }
+  h1, h2, h3, h4, .font-display { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+  button, a { touch-action: manipulation; }
+}
+
+/* Phone / portrait login artwork: art on top, gifts pinned to the bottom, real card in between */
+@media (max-aspect-ratio: 1/1) and (max-width: 560px) {
+  .auth-root {
+    --aw: max(100vw, 56.28dvh); /* artwork width: always fills the screen height */
+    background: url('/login-m-gifts.webp') bottom center / max(100vw, 56.28dvh) auto no-repeat, url('/login-m-bg.webp') top center / var(--aw) auto no-repeat, #5a0f1c;
+    min-height: 100dvh;
+  }
+  .auth-banner { display: none !important; }
+  .auth-card-wrap { padding-top: calc(var(--aw) * 0.733) !important; padding-bottom: 34vw !important; width: 94vw !important; }
+}
+
+@keyframes wiggle { 0%,100% { transform: rotate(0) } 20% { transform: rotate(-16deg) } 40% { transform: rotate(14deg) } 60% { transform: rotate(-8deg) } 80% { transform: rotate(5deg) } }
+
+@keyframes snow-fall { from { transform: translate3d(0, -14vh, 0) } to { transform: translate3d(var(--wind, 0px), 114vh, 0) } }
+@keyframes snow-sway { 0%, 100% { transform: translateX(calc(var(--sway, 20px) * -1)) } 50% { transform: translateX(var(--sway, 20px)) } }
+@keyframes snow-spin { from { transform: rotate(0deg) } to { transform: rotate(var(--spin, 180deg)) } }
+.snow-fall { position: absolute; top: 0; will-change: transform; animation: snow-fall linear infinite; }
+.snow-sway { display: block; animation: snow-sway ease-in-out infinite; }
+.snow-spin { display: block; animation: snow-spin linear infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .snowfall-img { display: none; } }
+
+/* Santa peeking from the left edge: slides in, then the GIF plays on its own */
+@keyframes santa-slide { from { transform: translateX(-105%) } 70% { transform: translateX(3%) } to { transform: translateX(0) } }
+.santa-peek { width: clamp(150px, 72vw, 300px); animation: santa-slide 1.1s cubic-bezier(.2,.8,.3,1) 1s both; }
+.santa-peek img { display: block; width: 100%; height: auto; margin-left: -5%; /* the GIF has a small transparent margin on its left */ }
+@media (min-width: 561px) { .santa-peek { width: clamp(140px, min(24vw, calc((100vw - 470px) / 2)), 320px); } }
+@media (min-width: 1024px) and (min-aspect-ratio: 17/10) { .santa-peek { width: clamp(200px, 22vw, 340px); } }
+@media (prefers-reduced-motion: reduce) { .santa-peek { animation: none; } }
+
+@custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 17/10));
+
+@layer utilities {
+  /* Authenticated app shell: deep crimson with the festive banner glowing across the top */
+  .bg-app {
+    position: relative; isolation: isolate;
+    background-color: #3a0a12;
+    background-image:
+      radial-gradient(900px 520px at 88% 0%, rgb(214 181 109 / 0.16), transparent 60%),
+      radial-gradient(800px 600px at 0% 100%, rgb(0 0 0 / 0.4), transparent 60%),
+      linear-gradient(180deg, #5b101c 0%, #3d0a13 55%, #2b070e 100%);
+  }
+  .bg-app::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; z-index: -1; pointer-events: none;
+    height: clamp(70px, 9vw, 150px);
+    background: url('/hero-banner.webp') center top / cover no-repeat;
+    -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent);
+  }
+  /* Paper-like 3D card with gold edge */
+  .card-3d {
+    background: linear-gradient(180deg, #fffefb 0%, #f8f1e6 100%);
+    border: 1px solid rgb(214 181 109 / 0.55);
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card-3d:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+  /* Glossy gold button with bevel */
+  .btn-gold {
+    background: linear-gradient(180deg, #f6e4ae 0%, #d6b56d 55%, #b8923f 100%);
+    color: #4a1520; border: 1px solid #f3dfa2;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 -2px 0 rgb(120 80 10 / 0.25) inset, 0 8px 16px -6px rgb(0 0 0 / 0.55), 0 0 22px -4px rgb(214 181 109 / 0.5);
+  }
+  .btn-gold:hover { filter: brightness(1.06); }
+  .text-gold-glow { text-shadow: 0 0 18px rgb(214 181 109 / 0.45), 0 2px 4px rgb(0 0 0 / 0.5); }
+  .font-display { font-family: var(--font-display); }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .gold-rule { background: linear-gradient(90deg, transparent, var(--color-gold), transparent); height: 1px; }
+  .bg-festive {
+    background-color: var(--color-ivory);
+    background-image:
+      radial-gradient(1200px 500px at 85% -10%, rgb(214 181 109 / 0.22), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgb(100 30 43 / 0.07), transparent 60%);
+  }
+  .bg-burgundy-deep {
+    background-color: var(--color-burgundy);
+    background-image:
+      radial-gradient(700px 360px at 80% 0%, rgb(214 181 109 / 0.22), transparent 60%),
+      radial-gradient(600px 400px at 0% 100%, rgb(0 0 0 / 0.25), transparent 60%);
+  }
+}
+
+/* ---- gentle festive motion (all disabled for reduced-motion users) ---- */
+@keyframes snowfall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o, 0.7); }
+  100% { transform: translate3d(var(--drift, 30px), 105vh, 0) rotate(180deg); opacity: 0; }
+}
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+.snowflake { position: absolute; top: 0; animation: snowfall linear infinite; pointer-events: none; color: #fff; }
+.bulb { animation: twinkle 2.8s ease-in-out infinite; }
+.bob { animation: bob 4s ease-in-out infinite; }
+.shimmer {
+  background-image: linear-gradient(90deg, var(--color-gold) 0%, #f6e7bb 45%, var(--color-gold) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-3d { transition: none; }
+  .card-3d:hover { transform: none; }
+  .snowflake, .bulb, .bob, .shimmer { animation: none !important; }
+  html { scroll-behavior: auto; }
+}

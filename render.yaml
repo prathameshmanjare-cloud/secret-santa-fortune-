@@ -1,0 +1,33 @@
+# Render Blueprint: backend API + managed PostgreSQL.
+services:
+  - type: web
+    name: secret-santa-api
+    runtime: python
+    rootDir: backend
+    plan: starter            # a single instance: the in-memory rate limiter and WebSocket hub assume this
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.13.1 }
+      - { key: ENVIRONMENT, value: production }
+      - { key: DATABASE_URL, fromDatabase: { name: secret-santa-db, property: connectionString } }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: COOKIE_SAMESITE, value: lax }
+      - { key: CORS_ORIGINS, sync: false }          # e.g. https://secret-santa-2026.vercel.app
+      - { key: EMAIL_PROVIDER, value: smtp }          # or resend
+      - { key: EMAIL_FROM, sync: false }              # e.g. Secret Santa <no-reply@yourdomain.org>
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_PORT, value: "587" }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: CLOUDINARY_CLOUD_NAME, sync: false }
+      - { key: CLOUDINARY_API_KEY, sync: false }
+      - { key: CLOUDINARY_API_SECRET, sync: false }
+      - { key: ADMIN_BOOTSTRAP_EMAIL, sync: false } # first admin's email
+databases:
+  - name: secret-santa-db
+    plan: basic-256mb
