@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from '@/components/illustrations/Logo'
 import { LinkButton } from '@/components/common'
+import { JingleToggle } from '@/components/common/JingleToggle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { landingFor } from '@/features/auth/guards'
 
@@ -14,6 +15,7 @@ export function PublicLayout() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link to="/" aria-label="Secret Santa 2026 home"><Brand light /></Link>
           <nav className="flex items-center gap-1.5 text-sm">
+            <JingleToggle />
             <Link to="/event" className="hidden rounded-lg px-3 py-2 text-ivory/85 hover:bg-white/10 sm:block">The Event</Link>
             {user ? (
               <LinkButton to={landingFor(user)}>Open app</LinkButton>
