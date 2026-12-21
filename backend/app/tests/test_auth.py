@@ -259,3 +259,30 @@ def test_brevo_provider_posts_to_https_api(monkeypatch):
     assert sent["headers"]["api-key"] == "k-123"
     assert sent["json"]["sender"] == {"email": "me@example.com", "name": "Secret Santa 2026"}
     assert sent["json"]["to"] == [{"email": "to@example.com"}]
+
+
+def test_gmail_script_provider_posts_json_and_follows_redirects(monkeypatch):
+    import pytest
+    from app.core.config import settings
+    from app.core.errors import AppError
+    from app.services import mailer
+
+    sent = {}
+
+    class R:
+        def __init__(self, ok): self.status_code, self.text, self._ok = 200, "", ok
+        def json(self): return {"ok": self._ok}
+
+    def fake_post(url, json=None, timeout=None, follow_redirects=None):
+        sent.update(url=url, json=json, follow=follow_redirects)
+        return R(sent.get("ok", True))
+
+    monkeypatch.setattr(mailer.httpx, "post", fake_post)
+    monkeypatch.setattr(settings, "gmail_script_url", "https://script.google.com/macros/s/X/exec")
+    monkeypatch.setattr(settings, "gmail_script_key", "k-1")
+    monkeypatch.setattr(settings, "email_from", "Secret Santa 2026 <x@example.com>")
+    mailer.GmailScriptProvider().send("to@example.com", "s", "t", "<b>h</b>")
+    assert sent["follow"] is True and sent["json"]["key"] == "k-1" and sent["json"]["name"] == "Secret Santa 2026"
+    sent["ok"] = False
+    with pytest.raises(AppError):
+        mailer.GmailScriptProvider().send("to@example.com", "s", "t", "h")

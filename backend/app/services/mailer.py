@@ -1,4 +1,4 @@
-"""Email delivery for OTPs, selected by EMAIL_PROVIDER: console | smtp | resend | brevo."""
+"""Email delivery for OTPs, selected by EMAIL_PROVIDER: console | smtp | resend | brevo | gmailscript."""
 import logging
 import smtplib
 from email.message import EmailMessage
@@ -81,6 +81,26 @@ class BrevoProvider:
             raise AppError(502, *FAIL)
 
 
+class GmailScriptProvider:
+    """Sends through your own Gmail via a Google Apps Script web app (docs/gmail-apps-script.gs).
+    Plain HTTPS, so it works where outbound SMTP is blocked. The Gmail account that owns the script is the sender."""
+
+    def send(self, to: str, subject: str, text: str, html: str) -> None:
+        name, _addr = parseaddr(settings.email_from)
+        try:
+            # Apps Script answers a POST with a 302 to the result, so redirects must be followed.
+            r = httpx.post(settings.gmail_script_url, timeout=30, follow_redirects=True,
+                           json={"key": settings.gmail_script_key, "to": to, "subject": subject, "text": text, "html": html,
+                                 "name": name or "Secret Santa 2026"})
+            ok = r.status_code < 400 and r.json().get("ok") is True
+        except (httpx.HTTPError, ValueError) as e:
+            log.error("Gmail script request failed: %s", e)
+            raise AppError(502, *FAIL)
+        if not ok:
+            log.error("Gmail script rejected the email: %s %s", r.status_code, r.text[:300])
+            raise AppError(502, *FAIL)
+
+
 def get_provider() -> MailProvider:
     name = settings.email_provider
     if name == "smtp":
@@ -89,6 +109,8 @@ def get_provider() -> MailProvider:
         return ResendProvider()
     if name == "brevo":
         return BrevoProvider()
+    if name == "gmailscript":
+        return GmailScriptProvider()
     if name == "console":
         if settings.is_production:
             raise AppError(500, "email_misconfigured", "Email provider is not configured.")
