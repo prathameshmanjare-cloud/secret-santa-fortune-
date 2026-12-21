@@ -7,7 +7,7 @@ import { landingFor } from '@/features/auth/guards'
 export function PublicLayout() {
   const { user } = useAuth()
   const { pathname } = useLocation()
-  if (pathname === '/login' || pathname === '/register') return <Outlet />  // full-bleed artwork screens
+  if (pathname === '/login') return <Outlet />  // full-bleed artwork screens
   return (
     <div className="flex min-h-dvh flex-col bg-festive">
       <header className="sticky top-0 z-30 border-b border-gold/20 bg-[#2a070d]/85 text-ivory backdrop-blur-md">
@@ -18,10 +18,7 @@ export function PublicLayout() {
             {user ? (
               <LinkButton to={landingFor(user)}>Open app</LinkButton>
             ) : (
-              <>
-                <LinkButton variant="ghost" to="/login" className="text-ivory hover:bg-white/10 hover:text-ivory">Member login</LinkButton>
-                <LinkButton to="/register">Join</LinkButton>
-              </>
+              <LinkButton to="/login">Member login</LinkButton>
             )}
           </nav>
         </div>

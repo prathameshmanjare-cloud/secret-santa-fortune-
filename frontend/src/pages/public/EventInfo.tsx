@@ -41,8 +41,7 @@ export default function EventInfo() {
         </ul>
       </section>
       <div className="mt-8 flex flex-wrap gap-3">
-        {ev.registration_open && <LinkButton to="/register" size="lg" className="h-11 px-6">Join Secret Santa</LinkButton>}
-        <LinkButton to="/login" variant="outline" size="lg" className="h-11 px-6">Member login</LinkButton>
+        <LinkButton to="/login" size="lg" className="h-11 px-6">Member login</LinkButton>
       </div>
     </div>
   )

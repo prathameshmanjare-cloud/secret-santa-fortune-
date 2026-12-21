@@ -11,7 +11,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { landingFor } from '@/features/auth/guards'
 
 const STEPS = [
-  { icon: UserCheck, title: 'Join the circle', text: 'Register with your email and the club invitation code.' },
+  { icon: UserCheck, title: 'Join the circle', text: 'The club admin adds you. Sign in with a one-time code sent to your email.' },
   { icon: Gift, title: 'Make a wishlist', text: 'Tell your Santa what makes you smile, within the budget.' },
   { icon: Lock, title: 'The secret draw', text: 'Names are drawn at random and stay sealed until the reveal.' },
   { icon: PartyPopper, title: 'Reveal & gift', text: 'Discover your person, chat anonymously, and make their Christmas.' },
@@ -49,13 +49,11 @@ export default function Landing() {
                 <LinkButton to={landingFor(user)} size="lg" className="btn-gold h-12 px-8 text-base font-semibold">Go to my dashboard</LinkButton>
               ) : (
                 <>
-                  <LinkButton to="/register" size="lg" className="btn-gold h-12 px-8 text-base font-semibold">Join Secret Santa</LinkButton>
-                  <LinkButton to="/login" size="lg" variant="outline" className="h-12 border-gold/60 bg-white/5 px-8 text-base text-ivory backdrop-blur hover:bg-white/15 hover:text-ivory">Member login</LinkButton>
+                  <LinkButton to="/login" size="lg" className="btn-gold h-12 px-8 text-base font-semibold">Member login</LinkButton>
                 </>
               )}
             </div>
             <div className="mt-10"><Countdown date={ev?.event_date ?? null} /></div>
-            {ev && !ev.registration_open && <p className="mt-4 text-sm text-gold-soft">Registration is currently closed.</p>}
           </motion.div>
         </div>
       </section>
@@ -69,10 +67,6 @@ export default function Landing() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-center text-sm text-muted-foreground">
-          Registration is <strong className={ev?.registration_open ? 'text-emerald-700' : 'text-destructive'}>{ev ? (ev.registration_open ? 'open' : 'closed') : '…'}</strong>
-          {ev?.registration_close && ev.registration_open && <> · closes {formatDate(ev.registration_close)}</>}
-        </p>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">

@@ -9,7 +9,6 @@ import { PageLoader } from '@/components/common'
 import Landing from '@/pages/public/Landing'
 import EventInfo from '@/pages/public/EventInfo'
 import Login from '@/pages/public/Login'
-import Register from '@/pages/public/Register'
 import Pending from '@/pages/member/Pending'
 
 const Dashboard = lazy(() => import('@/pages/member/Dashboard'))
@@ -55,7 +54,7 @@ export default function App() {
             <Route path="event" element={<EventInfo />} />
             <Route element={<GuestOnly />}>
               <Route path="login" element={<Login />} />
-              <Route path="register" element={<Register />} />
+              <Route path="register" element={<Navigate to="/login" replace />} />
             </Route>
           </Route>
 

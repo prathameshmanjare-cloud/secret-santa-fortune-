@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
@@ -46,7 +46,7 @@ export default function Login() {
   }
 
   return (
-    <AuthShell music snow santa title="Welcome Back!" subtitle="Sign in with a one-time code sent to your email." footer={<>New to Secret Santa? <Link to="/register" className="font-medium text-burgundy underline underline-offset-4">Join the Circle →</Link></>}>
+    <AuthShell music snow santa title="Welcome Back!" subtitle="Sign in with a one-time code sent to your email.">
       {!otpInfo ? (
         <form onSubmit={submitEmail} className="space-y-4" noValidate>
           <div className="space-y-1.5"><Label htmlFor="email" className="text-[1.05em] font-semibold">Email</Label><EmailInput value={email} onChange={setEmail} error={emailErr} /></div>
