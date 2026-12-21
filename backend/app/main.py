@@ -25,13 +25,14 @@ log = logging.getLogger("app")
 
 
 def bootstrap() -> None:
-    """Ensure the event row exists and, if configured, the first admin."""
+    """Ensure the event row exists and, if configured, an admin for ADMIN_BOOTSTRAP_EMAIL."""
     with dbmod.SessionLocal() as db:
         event = get_event(db)
         if settings.admin_bootstrap_email:
             email = normalize_email(settings.admin_bootstrap_email)
-            has_admin = db.scalar(select(User.id).where(User.role == Role.ADMIN).limit(1))
-            if not has_admin and not db.scalar(select(User.id).where(User.email == email)):
+            # Only the deployer controls this setting, so a configured email with no account yet becomes an admin,
+            # even if an earlier (mistyped) bootstrap email already created a different admin.
+            if not db.scalar(select(User.id).where(User.email == email)):
                 admin = User(full_name=settings.admin_bootstrap_name, email=email, role=Role.ADMIN,
                              registration_status=RegistrationStatus.APPROVED)
                 db.add(admin)

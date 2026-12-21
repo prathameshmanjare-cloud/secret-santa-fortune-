@@ -286,3 +286,18 @@ def test_gmail_script_provider_posts_json_and_follows_redirects(monkeypatch):
     sent["ok"] = False
     with pytest.raises(AppError):
         mailer.GmailScriptProvider().send("to@example.com", "s", "t", "h")
+
+
+def test_bootstrap_admin_is_created_even_when_another_admin_exists(db, monkeypatch):
+    from sqlalchemy import select
+    from app import main
+    from app.core.config import settings
+    from app.models import Role, User
+
+    db.add(User(full_name="Old Admin", email="typo@example.com", role=Role.ADMIN, registration_status=RegistrationStatus.APPROVED))
+    db.commit()
+    monkeypatch.setattr(settings, "admin_bootstrap_email", "Real@Example.com")
+    main.bootstrap()
+    main.bootstrap()  # idempotent
+    admins = db.scalars(select(User).where(User.role == Role.ADMIN)).all()
+    assert sorted(a.email for a in admins) == ["real@example.com", "typo@example.com"]
