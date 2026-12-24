@@ -85,6 +85,7 @@ export const adminApi = {
   deleteAnnouncement: (id: number) => d(api.delete(`/admin/announcements/${id}`)),
   reminder: (body: { title: string; content: string }) => d(api.post('/admin/reminders', { ...body, notify: true })),
   wishlistStats: () => d(api.get<T.WishlistStats>('/admin/wishlist-stats')),
+  tracker: () => d(api.get<T.Tracker>('/admin/tracker')),
   giftProgress: () => d(api.get<T.GiftProgress>('/admin/gift-progress')),
   audit: (params: Record<string, unknown>) => d(api.get<T.Page<T.AuditLog>>('/admin/audit-logs', { params })),
   reports: (status?: string) => d(api.get<T.Page<T.Report>>('/admin/reports', { params: { status } })),

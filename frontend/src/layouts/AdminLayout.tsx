@@ -12,6 +12,7 @@ const NAV = [
   { to: '/admin', label: 'Overview', icon: BarChart3, end: true },
   { to: '/admin/registrations', label: 'Approvals', icon: UserCheck, badge: 'pending' as const },
   { to: '/admin/members', label: 'Members', icon: Users },
+  { to: '/admin/tracker', label: 'Progress tracker', icon: ClipboardList },
   { to: '/admin/draw', label: 'Draw', icon: Dices },
   { to: '/admin/reveal', label: 'Reveal', icon: Eye },
   { to: '/admin/live-reveal', label: 'Live reveal', icon: PartyPopper },

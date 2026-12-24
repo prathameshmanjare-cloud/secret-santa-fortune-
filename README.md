@@ -45,7 +45,8 @@ cd frontend && npm install && npm run dev            # http://localhost:5173  (p
 The anonymous chat and gift-status tracker still exist in the API but are hidden from the UI to keep the app simple.
 
 ## Privacy model (enforced on the server)
-- No API returns the full allocation — not to members, not to admins. `GET /admin/draw/status` returns counts and rule checks only; the audit log stores counts and batch ids, never pairs.
+- No member API returns the allocation. Admins can see pairings and gift status only via `GET /admin/tracker` (page: Progress tracker); each view is audit-logged without the pairs.
+- (Older note) The draw endpoints below still return counts only. `GET /admin/draw/status` returns counts and rule checks only; the audit log stores counts and batch ids, never pairs.
 - A member can only query *their own* assignment, and only when `events.reveal_enabled` is true. Reveal state lives in the database, not in the frontend.
 - Live reveal: `POST /admin/draw/live-reveal/{member}/start` returns only `{childhood_photo, gift_photo}` (admin only); the audit log records the member and the result, never the Santa. Photo files get random names (no user id in URLs). Photos are not EXIF-stripped; Cloudinary or a client-side step can do that.
 - Chat (API only, hidden in UI): messages are keyed to one assignment; both parties are checked on every REST call and every WebSocket frame. The recipient sees “Secret Santa”; no ids, names, photos or numbers of the sender are ever serialised for them.

@@ -29,6 +29,7 @@ const AdminAnnouncements = lazy(() => import('@/pages/admin/Announcements'))
 const Reports = lazy(() => import('@/pages/admin/Reports'))
 const Settings = lazy(() => import('@/pages/admin/Settings'))
 const Audit = lazy(() => import('@/pages/admin/Audit'))
+const Tracker = lazy(() => import('@/pages/admin/Tracker'))
 const WishlistStatsPage = lazy(() => import('@/pages/admin/Stats').then((m) => ({ default: m.WishlistStatsPage })))
 const GiftProgressPage = lazy(() => import('@/pages/admin/Stats').then((m) => ({ default: m.GiftProgressPage })))
 
@@ -81,6 +82,7 @@ export default function App() {
                   <Route path="draw" element={<Draw />} />
                   <Route path="reveal" element={<Reveal />} />
                   <Route path="live-reveal" element={<LiveReveal />} />
+                  <Route path="tracker" element={<Tracker />} />
                   <Route path="wishlists" element={<WishlistStatsPage />} />
                   <Route path="gifts" element={<GiftProgressPage />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />

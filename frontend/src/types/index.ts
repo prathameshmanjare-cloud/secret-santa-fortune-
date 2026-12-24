@@ -101,3 +101,19 @@ export interface Report { id: number; message_id: number; message: string; messa
   message_sent_at: string; reason: string; status: 'OPEN' | 'DISMISSED' | 'ACTIONED'; action: string | null
   resolution_note: string | null; created_at: string; reviewed_at: string | null; identity_disclosed: boolean }
 export interface ImportResult { created: number; skipped: { row: number; email: string; reason: string }[]; errors: { row: number; error: string }[] }
+
+export interface TrackerPerson { id: number; full_name: string; profile_image: string | null }
+export interface TrackerRow {
+  id: number; full_name: string; email: string; profile_image: string | null
+  has_profile_photo: boolean; has_childhood_photo: boolean; last_login_at: string | null; is_eligible: boolean
+  wishlist_percent: number; wishlist_complete: boolean
+  gives_to: TrackerPerson | null; receives_from: TrackerPerson | null
+  reveal_opened: boolean; reveal_opened_at: string | null
+  gift_status: GiftStatus | null; gift_purchased: boolean; gift_photo: boolean; gift_notes: string | null; gift_updated_at: string | null
+  completed: boolean
+}
+export interface Tracker {
+  has_allocation: boolean; locked: boolean; reveal_enabled: boolean
+  summary: { members: number; completed: number; wishlists_complete: number; gifts_purchased: number; gifts_delivered: number; reveals_opened: number }
+  members: TrackerRow[]
+}

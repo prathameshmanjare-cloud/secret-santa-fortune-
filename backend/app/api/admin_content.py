@@ -65,6 +65,64 @@ def dashboard(event: Event = Depends(current_event), db: Session = Depends(get_d
     }
 
 
+@router.get("/tracker")
+def tracker(admin: User = Depends(require_admin), event: Event = Depends(current_event), db: Session = Depends(get_db)):
+    """Admin-only full view: per-member completion, who gifts whom, and gift status.
+
+    Deliberately includes pairings (explicit owner decision). The audit log records that
+    the view was opened, never the pairs.
+    """
+    eligible = draw_service.eligible_user_ids(db, event)
+    assigns = draw_service.active_assignments(db, event)
+    by_giver = {a.giver_user_id: a for a in assigns}
+    santa_of = {a.recipient_user_id: a.giver_user_id for a in assigns}
+    ids = set(eligible) | set(by_giver) | set(santa_of)
+    users = {u.id: u for u in db.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
+    wls = {w.user_id: w for w in db.scalars(select(Wishlist).where(Wishlist.event_id == event.id))}
+    gifts = {g.user_id: g for g in db.scalars(select(GiftTracking).where(GiftTracking.event_id == event.id))}
+
+    def brief(uid: int | None):
+        u = users.get(uid) if uid else None
+        return {"id": u.id, "full_name": u.full_name, "profile_image": u.profile_image} if u else None
+
+    rows = []
+    for uid in sorted(ids, key=lambda i: users[i].full_name.lower() if i in users else ""):
+        u = users.get(uid)
+        if not u:
+            continue
+        a = by_giver.get(uid)
+        g = gifts.get(uid)
+        wl_pct = completion_percent(wls.get(uid))
+        status = (g.status if g else GiftStatus.PLANNING).value if a else None
+        rows.append({
+            "id": u.id, "full_name": u.full_name, "email": u.email, "profile_image": u.profile_image,
+            "has_profile_photo": bool(u.profile_image), "has_childhood_photo": bool(u.childhood_photo),
+            "last_login_at": u.last_login_at, "is_eligible": uid in set(eligible),
+            "wishlist_percent": wl_pct, "wishlist_complete": wl_pct >= 100,
+            "gives_to": brief(a.recipient_user_id) if a else None,
+            "receives_from": brief(santa_of.get(uid)),
+            "reveal_opened": bool(a and a.opened_at), "reveal_opened_at": a.opened_at if a else None,
+            "gift_status": status, "gift_purchased": status in ("PURCHASED", "WRAPPED", "DELIVERED") if status else False,
+            "gift_photo": bool(g and g.gift_photo), "gift_notes": g.notes if g else None,
+            "gift_updated_at": g.updated_at if g else None,
+            # "completed" = wishlist done, in the draw, and gift delivered
+            "completed": bool(a and wl_pct >= 100 and status == "DELIVERED"),
+        })
+    audit(db, admin, "admin.view_tracker", "event", event.id, {"members": len(rows)})
+    db.commit()
+    return {
+        "has_allocation": bool(assigns), "locked": event.allocation_locked, "reveal_enabled": event.reveal_enabled,
+        "summary": {
+            "members": len(rows), "completed": sum(r["completed"] for r in rows),
+            "wishlists_complete": sum(r["wishlist_complete"] for r in rows),
+            "gifts_purchased": sum(r["gift_purchased"] for r in rows),
+            "gifts_delivered": sum(r["gift_status"] == "DELIVERED" for r in rows),
+            "reveals_opened": sum(r["reveal_opened"] for r in rows),
+        },
+        "members": rows,
+    }
+
+
 @router.get("/gift-progress")
 def gift_progress(event: Event = Depends(current_event), db: Session = Depends(get_db)):
     """Aggregates only: no names, no pairings."""

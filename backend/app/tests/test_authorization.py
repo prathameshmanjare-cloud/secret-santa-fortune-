@@ -6,7 +6,7 @@ ADMIN_ENDPOINTS = [
     ("get", "/api/admin/dashboard"), ("get", "/api/admin/members"), ("post", "/api/admin/members"),
     ("get", "/api/admin/members/export"), ("post", "/api/admin/draw/generate"), ("post", "/api/admin/draw/lock"),
     ("post", "/api/admin/draw/reveal"), ("post", "/api/admin/draw/reassign"), ("get", "/api/admin/draw/status"),
-    ("put", "/api/admin/events/settings"), ("post", "/api/admin/announcements"), ("get", "/api/admin/gift-progress"),
+    ("put", "/api/admin/events/settings"), ("post", "/api/admin/announcements"), ("get", "/api/admin/gift-progress"), ("get", "/api/admin/tracker"),
     ("get", "/api/admin/audit-logs"), ("get", "/api/admin/reports"), ("get", "/api/admin/registrations"),
 ]
 
@@ -172,3 +172,16 @@ def test_notifications_read_state_is_per_user(client, db, admin):
     assert client.put(f"/api/notifications/{n['id']}/read", headers=auth(m1)).json()["is_read"] is True
     assert client.get("/api/notifications", headers=auth(m1)).json()["unread_count"] == 0
     assert client.get("/api/notifications", headers=auth(m2)).json()["unread_count"] == 1
+
+
+def test_admin_tracker_shows_pairings_and_gift_status(client, db, admin, drawn):
+    r = client.get("/api/admin/tracker", headers=auth(admin))
+    assert r.status_code == 200
+    body = r.json()
+    assert body["has_allocation"] and body["summary"]["members"] == len(drawn)
+    by_id = {m["id"]: m for m in body["members"]}
+    for giver in drawn:
+        row = by_id[giver.id]
+        assert row["gives_to"]["id"] == recipient_of(db, giver).id
+        assert by_id[row["gives_to"]["id"]]["receives_from"]["id"] == giver.id
+        assert row["gift_status"] == "PLANNING" and row["gift_purchased"] is False and row["completed"] is False
